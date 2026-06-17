@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grapez Studio — Propuesta ecosistema digital para restaurantes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --color-black:#1E1E1E; --color-dark:#2E2E2E; --color-burgundy:#380920; --color-lime:#D9FF8B;
+    --color-white:#FFFFFF; --color-gray-1:#F5F5F5; --color-gray-2:#CCCCCC; --color-gray-3:#888888;
+    --font:'Kumbh Sans', sans-serif; --text-xs:11px; --text-sm:13px; --text-base:16px; --text-md:20px;
+    --text-lg:28px; --text-xl:40px; --text-2xl:56px; --space-1:4px; --space-2:8px; --space-3:12px;
+    --space-4:16px; --space-5:24px; --space-6:32px; --space-7:48px; --space-8:64px; --space-9:96px;
+    --radius-sm:6px; --radius-md:12px; --radius-lg:24px; --radius-full:9999px;
+  }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family:var(--font); color:var(--color-white); background:
+      radial-gradient(circle at 88% 4%, rgba(217,255,139,.14), transparent 28%),
+      radial-gradient(circle at 0% 9%, rgba(56,9,32,.9), transparent 36%),
+      radial-gradient(circle at 48% 100%, rgba(56,9,32,.35), transparent 35%),
+      var(--color-black);
+    line-height:1.65; min-height:100vh;
+  }
+  a { color:inherit; }
+  .page-progress { position:fixed; top:0; left:0; width:0; height:3px; background:var(--color-lime); z-index:999; box-shadow:0 0 18px rgba(217,255,139,.65); }
+  nav { position:sticky; top:0; z-index:60; background:rgba(30,30,30,.9); backdrop-filter:blur(16px); border-bottom:1px solid rgba(255,255,255,.08); }
+  .nav-inner { max-width:1240px; margin:0 auto; padding:16px 28px; display:flex; align-items:center; justify-content:space-between; gap:22px; }
+  .brand { display:flex; align-items:center; gap:12px; text-decoration:none; }
+  .brand img { width:132px; height:auto; display:block; }
+  .nav-links { display:flex; align-items:center; gap:16px; flex-wrap:wrap; justify-content:flex-end; }
+  .nav-links a { text-decoration:none; color:var(--color-gray-2); font-size:var(--text-sm); transition:.2s; }
+  .nav-links a:hover { color:var(--color-lime); }
+  .print-btn { border:1px solid rgba(217,255,139,.5); background:rgba(217,255,139,.08); color:var(--color-lime); padding:8px 13px; border-radius:999px; font:700 12px var(--font); cursor:pointer; }
+  .hero { position:relative; z-index:1; border-bottom:1px solid rgba(255,255,255,.08); overflow:hidden; }
+  .hero::after { content:""; position:absolute; right:-140px; top:40px; width:420px; height:420px; background:rgba(217,255,139,.08); clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0 75%,0 25%); filter:blur(.2px); }
+  .hero-inner { max-width:1240px; margin:0 auto; padding:88px 28px 72px; display:grid; grid-template-columns:1.18fr .82fr; gap:44px; align-items:end; position:relative; z-index:2; }
+  .eyebrow { color:var(--color-lime); font-size:var(--text-xs); font-weight:800; letter-spacing:2px; text-transform:uppercase; margin-bottom:14px; }
+  h1 { font-size:clamp(40px, 6vw, 82px); line-height:1.03; letter-spacing:-2.5px; font-weight:800; max-width:900px; }
+  h1 span, .lime { color:var(--color-lime); }
+  .hero p { color:var(--color-gray-2); font-size:18px; max-width:760px; margin-top:22px; }
+  .hero-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; border-radius:var(--radius-full); padding:12px 22px; font-size:var(--text-sm); font-weight:800; letter-spacing:.2px; border:1.5px solid transparent; cursor:pointer; transition:.2s; }
+  .btn-primary { background:var(--color-lime); color:var(--color-black); }
+  .btn-primary:hover { transform:translateY(-1px); box-shadow:0 8px 28px rgba(217,255,139,.16); }
+  .btn-secondary { background:transparent; color:var(--color-lime); border-color:rgba(217,255,139,.65); }
+  .btn-secondary:hover { background:rgba(217,255,139,.08); }
+  .hero-panel { background:linear-gradient(145deg, rgba(56,9,32,.82), rgba(36,36,36,.94)); border:1px solid rgba(217,255,139,.22); border-radius:28px; padding:26px; box-shadow:0 24px 90px rgba(0,0,0,.25); }
+  .mini-dashboard { display:grid; gap:12px; margin-top:18px; }
+  .dash-row { display:grid; grid-template-columns:34px 1fr auto; gap:12px; align-items:center; padding:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:14px; }
+  .dash-icon { width:34px; height:34px; display:grid; place-items:center; background:rgba(217,255,139,.12); border:1px solid rgba(217,255,139,.25); color:var(--color-lime); clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0 75%,0 25%); font-weight:800; }
+  .dash-row strong { font-size:13px; display:block; }
+  .dash-row span { color:var(--color-gray-3); font-size:12px; }
+  .dash-kpi { color:var(--color-lime); font-size:12px; font-weight:800; }
+  .container { max-width:1240px; margin:0 auto; padding:72px 28px; position:relative; z-index:1; }
+  section { margin-bottom:88px; scroll-margin-top:92px; }
+  .section-label { color:var(--color-lime); font-size:var(--text-xs); font-weight:800; letter-spacing:2px; text-transform:uppercase; margin-bottom:14px; }
+  h2 { font-size:clamp(28px,4vw,48px); line-height:1.08; letter-spacing:-1.4px; margin-bottom:18px; }
+  h3 { font-size:24px; line-height:1.25; margin:30px 0 12px; }
+  h4 { font-size:17px; line-height:1.25; margin:22px 0 8px; color:var(--color-lime); }
+  p { color:var(--color-gray-2); margin-bottom:14px; }
+  .lead { color:var(--color-gray-2); max-width:920px; font-size:17px; margin-bottom:30px; }
+  ul { margin:12px 0 18px 20px; color:var(--color-gray-2); } li { margin-bottom:7px; }
+  .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
+  .grid-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+  .card { background:rgba(36,36,36,.92); border:1px solid rgba(255,255,255,.08); border-radius:var(--radius-md); padding:24px; transition:.22s; overflow:hidden; }
+  .card:hover { border-color:rgba(217,255,139,.32); transform:translateY(-2px); }
+  .card.burg { background:linear-gradient(135deg, rgba(56,9,32,.95), rgba(36,36,36,.96)); border-color:rgba(217,255,139,.18); }
+  .card.lime { background:var(--color-lime); color:var(--color-black); }
+  .card.lime p, .card.lime .card-eyebrow, .card.lime li { color:rgba(30,30,30,.78); }
+  .card-title { font-size:20px; font-weight:800; line-height:1.25; margin-bottom:10px; }
+  .card-eyebrow { color:var(--color-lime); font-size:var(--text-xs); font-weight:800; letter-spacing:1.6px; text-transform:uppercase; margin-bottom:10px; }
+  .price { font-size:34px; line-height:1; color:var(--color-lime); font-weight:800; margin:8px 0; }
+  .price small { font-size:13px; color:var(--color-gray-3); font-weight:600; }
+  .pill-row { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 6px; }
+  .pill { font-size:var(--text-xs); font-weight:800; letter-spacing:.4px; padding:6px 12px; border-radius:var(--radius-full); color:var(--color-lime); background:rgba(217,255,139,.11); border:1px solid rgba(217,255,139,.25); }
+  table { width:100%; border-collapse:collapse; margin:20px 0 28px; overflow:hidden; border-radius:var(--radius-md); }
+  th, td { padding:14px 16px; text-align:left; vertical-align:top; border-bottom:1px solid rgba(255,255,255,.08); }
+  th { color:var(--color-lime); font-size:var(--text-xs); letter-spacing:1px; text-transform:uppercase; background:rgba(217,255,139,.08); }
+  td { color:var(--color-gray-2); font-size:var(--text-sm); background:rgba(36,36,36,.72); }
+  tr:last-child td { border-bottom:0; }
+  .callout { background:linear-gradient(135deg, rgba(217,255,139,.13), rgba(56,9,32,.35)); border:1px solid rgba(217,255,139,.24); border-radius:var(--radius-lg); padding:30px; margin:28px 0; }
+  .callout strong { color:var(--color-white); }
+  .divider { height:1px; background:rgba(255,255,255,.08); margin:40px 0; }
+  .stat-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin:28px 0; }
+  .stat { background:#242424; border:1px solid rgba(255,255,255,.08); border-radius:var(--radius-md); padding:22px; position:relative; overflow:hidden; }
+  .stat::after { content:""; position:absolute; right:-18px; top:-18px; width:68px; height:68px; background:rgba(217,255,139,.08); clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0 75%,0 25%); }
+  .stat-number { color:var(--color-lime); font-size:30px; font-weight:800; line-height:1; }
+  .stat-label { color:var(--color-gray-3); font-size:var(--text-xs); text-transform:uppercase; letter-spacing:1px; font-weight:800; margin-top:8px; }
+  .ecosystem-map { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; align-items:stretch; margin-top:28px; }
+  .map-node { min-height:148px; display:flex; flex-direction:column; justify-content:space-between; }
+  .map-center { background:var(--color-lime); color:var(--color-black); border-radius:24px; padding:26px; display:grid; place-items:center; text-align:center; min-height:210px; }
+  .map-center h3 { margin:0 0 10px; font-size:26px; }
+  .flow { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin:24px 0; }
+  .flow-step { background:rgba(36,36,36,.9); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:18px; position:relative; min-height:150px; }
+  .flow-step::before { content:attr(data-step); display:inline-grid; place-items:center; width:30px; height:30px; background:var(--color-lime); color:var(--color-black); font-weight:800; border-radius:50%; margin-bottom:14px; }
+  .flow-step h4 { margin:0 0 8px; color:var(--color-white); }
+  .flow-step p { font-size:13px; color:var(--color-gray-2); }
+  .tabs { margin-top:24px; }
+  .tab-buttons { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+  .tab-btn { border:1px solid rgba(255,255,255,.12); background:rgba(36,36,36,.8); color:var(--color-gray-2); border-radius:999px; padding:9px 14px; font:800 12px var(--font); cursor:pointer; transition:.2s; }
+  .tab-btn.active { background:var(--color-lime); color:var(--color-black); border-color:var(--color-lime); }
+  .tab-panel { display:none; animation:fadeUp .28s ease both; }
+  .tab-panel.active { display:block; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .accordion { display:grid; gap:12px; margin-top:18px; }
+  .acc-item { background:rgba(36,36,36,.88); border:1px solid rgba(255,255,255,.08); border-radius:16px; overflow:hidden; }
+  .acc-head { width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 20px; background:transparent; color:var(--color-white); border:0; cursor:pointer; font:800 15px var(--font); text-align:left; }
+  .acc-head span { color:var(--color-lime); }
+  .acc-icon { transition:.2s; color:var(--color-lime); font-size:20px; }
+  .acc-body { max-height:0; overflow:hidden; transition:max-height .3s ease; }
+  .acc-body-inner { padding:0 20px 20px; }
+  .acc-item.open .acc-icon { transform:rotate(45deg); }
+  .highlight-box { border:1px solid rgba(217,255,139,.3); background:rgba(217,255,139,.08); border-radius:24px; padding:24px; }
+  .autonomy-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:18px; }
+  .auto-item { padding:13px 14px; background:rgba(217,255,139,.1); border:1px solid rgba(217,255,139,.22); border-radius:14px; color:var(--color-gray-1); font-size:13px; }
+  .auto-item::before { content:"✓"; color:var(--color-lime); font-weight:800; margin-right:8px; }
+  .section-anchor-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:24px; }
+  .anchor-card { text-decoration:none; padding:20px; border-radius:18px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); transition:.2s; }
+  .anchor-card:hover { border-color:rgba(217,255,139,.35); transform:translateY(-2px); }
+  .anchor-card strong { display:block; font-size:16px; margin-bottom:5px; }
+  .anchor-card span { color:var(--color-gray-3); font-size:13px; }
+  footer { border-top:1px solid rgba(255,255,255,.08); padding:44px 28px; color:var(--color-gray-3); font-size:var(--text-sm); text-align:center; position:relative; z-index:1; }
+  .small-note { color:var(--color-gray-3); font-size:var(--text-sm); }
+  .reveal { opacity:0; transform:translateY(18px); transition:.6s ease; }
+  .reveal.visible { opacity:1; transform:none; }
+
+  .mobile-menu-toggle { display:none; width:42px; height:42px; border-radius:999px; border:1px solid rgba(217,255,139,.42); background:rgba(217,255,139,.08); color:var(--color-lime); cursor:pointer; align-items:center; justify-content:center; flex-direction:column; gap:5px; transition:.2s; }
+  .mobile-menu-toggle span { width:18px; height:2px; background:var(--color-lime); border-radius:999px; transition:.22s ease; display:block; }
+  .mobile-menu-toggle.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+  .mobile-menu-toggle.open span:nth-child(2) { opacity:0; }
+  .mobile-menu-toggle.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+  @media (max-width:1040px) {
+    nav { position:sticky; top:0; z-index:500; }
+    .nav-inner { padding:12px 18px; position:relative; }
+    .brand img { width:118px; }
+    .mobile-menu-toggle { display:flex; margin-left:auto; flex:0 0 auto; }
+    .nav-links {
+      position:absolute; top:calc(100% + 10px); left:16px; right:16px;
+      display:flex; flex-direction:column; align-items:stretch; gap:6px;
+      background:rgba(30,30,30,.98); border:1px solid rgba(217,255,139,.22);
+      border-radius:20px; padding:12px; box-shadow:0 22px 70px rgba(0,0,0,.38);
+      opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-8px) scale(.98);
+      transform-origin:top right; transition:.22s ease; max-height:calc(100vh - 86px); overflow:auto;
+    }
+    .nav-links.open { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0) scale(1); }
+    .nav-links a, .nav-links .print-btn { width:100%; justify-content:flex-start; text-align:left; padding:12px 14px; border-radius:14px; font-size:14px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); }
+    .nav-links a:hover { background:rgba(217,255,139,.08); }
+    .print-btn { color:var(--color-lime); }
+    .hero-inner,.grid-2,.grid-3,.grid-4,.ecosystem-map,.flow,.stat-row,.section-anchor-grid,.autonomy-grid { grid-template-columns:1fr; }
+    .hero-inner { padding-top:62px; padding-bottom:56px; gap:26px; }
+    .hero-panel { padding:20px; }
+    section { scroll-margin-top:86px; }
+    table { display:block; overflow-x:auto; white-space:nowrap; }
+    td, th { white-space:normal; min-width:160px; }
+  }
+  @media (max-width:720px) {
+    :root { --space-9:64px; }
+    .container { padding:52px 18px; }
+    .hero-inner { padding:54px 18px 46px; }
+    h1 { font-size:clamp(36px, 11vw, 52px); letter-spacing:-1.5px; }
+    h2 { font-size:clamp(28px, 9vw, 40px); letter-spacing:-1px; }
+    h3 { font-size:21px; }
+    .hero p, .lead { font-size:16px; }
+    .hero-actions { flex-direction:column; }
+    .btn { width:100%; }
+    .dash-row { grid-template-columns:34px 1fr; }
+    .dash-kpi { grid-column:2; justify-self:start; }
+    .tab-buttons { flex-wrap:nowrap; overflow-x:auto; padding-bottom:8px; margin-left:-2px; -webkit-overflow-scrolling:touch; }
+    .tab-btn { flex:0 0 auto; }
+    .card, .callout, .highlight-box { padding:20px; }
+    .price { font-size:30px; }
+    .stat-row { gap:12px; }
+    .flow-step { min-height:auto; }
+    footer { padding:34px 18px; }
+  }
+  @media print { .page-progress,nav,.hero-actions,.print-btn { display:none!important; } body { background:#1E1E1E; } section { break-inside:avoid; margin-bottom:48px; } .container { padding:38px 24px; } .reveal { opacity:1; transform:none; } .tab-panel { display:block!important; } .acc-body { max-height:none!important; } }
+</style>
+</head>
+<body>
+<div class="page-progress" id="pageProgress"></div>
+<nav>
+  <div class="nav-inner">
+    <a class="brand" href="#inicio" aria-label="Grapez Studio"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iQ2FwYV8xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHZpZXdCb3g9IjAgMCAxNjQ3LjQgMzc0LjUiPgogIDwhLS0gR2VuZXJhdG9yOiBBZG9iZSBJbGx1c3RyYXRvciAzMC41LjEsIFNWRyBFeHBvcnQgUGx1Zy1JbiAuIFNWRyBWZXJzaW9uOiAyLjEuNCBCdWlsZCAzKSAgLS0+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5zdDAgewogICAgICAgIGZpbGw6IHVybCgjRGVncmFkYWRvX3Npbl9ub21icmVfMTc5KTsKICAgICAgfQogICAgPC9zdHlsZT4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iRGVncmFkYWRvX3Npbl9ub21icmVfMTc5IiBkYXRhLW5hbWU9IkRlZ3JhZGFkbyBzaW4gbm9tYnJlIDE3OSIgeDE9IjAiIHkxPSIxODcuMiIgeDI9IjE2NDcuNCIgeTI9IjE4Ny4yIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2E0ZTg0MyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjY2YyNzciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xMTY4LjMsMzc0LjVjLTUuMywwLTEwLjEtLjYtMTQuNi0xLjgtNC41LTEuMi04LjQtMy0xMS43LTUuNGw4LjEtMTEuNWMzLjUsMi4xLDYuNywzLjYsOS42LDQuNiwyLjkuOSw1LjcsMS40LDguNSwxLjRzNS0uNCw2LjctMS4yYzEuNi0uOCwyLjUtMS45LDIuNS0zLjJzLS41LTEuOS0xLjQtMi42Yy0uOS0uNy0yLjMtMS4xLTQuMy0xLjRsLTExLTEuN2MtNS41LS44LTkuOC0yLjctMTIuNy01LjUtMi45LTIuOC00LjQtNi41LTQuNC0xMS4xczEtNywyLjktOS43YzEuOS0yLjcsNC43LTQuOCw4LjItNi4yLDMuNi0xLjQsNy44LTIuMiwxMi44LTIuMnM4LjEuNiwxMi4xLDEuN2M0LDEuMSw3LjcsMi44LDExLjEsNWwtOC4xLDEwLjljLTMtMS43LTUuOS0zLTguNi0zLjgtMi43LS44LTUuNS0xLjItOC4yLTEuMnMtMy45LjQtNS4zLDEuMWMtMS4zLjctMiwxLjctMiwyLjlzLjUsMiwxLjUsMi43YzEsLjcsMi43LDEuMiw1LDEuNWwxMSwxLjdjNS41LjgsOS43LDIuNiwxMi43LDUuNCwzLDIuOCw0LjUsNi40LDQuNSwxMC44cy0xLjEsNi45LTMuMyw5LjdjLTIuMiwyLjgtNS4xLDUtOC45LDYuNy0zLjcsMS42LTgsMi41LTEyLjksMi41Wk0xMjYzLjYsMzc0LjJjLTYuNywwLTExLjctMS41LTE1LjEtNC41LTMuNC0zLTUuMS03LjQtNS4xLTEzLjJ2LTI0LjVoLTExLjJ2LTE0LjJoMTEuMnYtMTQuM2wxNy0zLjd2MThoMTUuNnYxNC4yaC0xNS42djIxLjFjMCwyLjUuNSw0LjIsMS42LDUuMiwxLjEsMSwzLDEuNSw1LjcsMS41czIuNywwLDMuOC0uMywyLjQtLjUsMy44LS45djEzLjhjLTEuNS41LTMuNS45LTUuOSwxLjItMi40LjMtNC40LjUtNiwuNVpNMTM0MS4yLDM3NC41Yy00LjMsMC04LjItLjktMTEuNS0yLjgtMy4zLTEuOS01LjktNC41LTcuOC03LjktMS45LTMuNC0yLjgtNy4zLTIuOC0xMS42di0zNC4zaDE3djMxLjljMCwzLC45LDUuNCwyLjgsNy4zLDEuOSwxLjksNC4zLDIuOCw3LjMsMi44czQuMS0uNCw1LjgtMS4yLDMuMS0xLjksNC4yLTMuM3YtMzcuNmgxN3Y1NS42aC0xN3YtMy44Yy00LjIsMy4yLTkuMiw0LjgtMTQuOSw0LjhaTTE0NDYuMywzNzQuMmMtNS4zLDAtMTAtMS4zLTE0LjMtMy44LTQuMy0yLjYtNy43LTYtMTAuMi0xMC4zLTIuNS00LjMtMy44LTkuMS0zLjgtMTQuNXMxLjMtMTAuMSwzLjgtMTQuNWMyLjYtNC4zLDYtNy43LDEwLjQtMTAuMiw0LjQtMi41LDkuMy0zLjgsMTQuNy0zLjhzNS4xLjMsNy41LjljMi40LjYsNC42LDEuNSw2LjcsMi43di0yMC45bDE3LTIuNnY3Ni4yaC0xNi44di00LjFjLTQuNCwzLjItOS40LDQuOC0xNC45LDQuOFpNMTQ0OS4yLDM1OS43YzIuNCwwLDQuNi0uNCw2LjUtMS4xLDItLjcsMy43LTEuOCw1LjMtMy4zdi0xOS40Yy0xLjUtMS40LTMuMi0yLjUtNS4zLTMuMnMtNC4yLTEuMS02LjUtMS4xLTUuMi42LTcuNCwxLjhjLTIuMiwxLjItNCwyLjktNS4zLDUtMS4zLDIuMS0xLjksNC41LTEuOSw3LjJzLjYsNS4xLDEuOSw3LjJjMS4zLDIuMSwzLDMuOCw1LjMsNSwyLjIsMS4yLDQuNywxLjgsNy40LDEuOFpNMTUzMy44LDMxMi43Yy0yLjYsMC00LjgtLjktNi42LTIuNy0xLjgtMS44LTIuNy00LTIuNy02LjZzLjktNC44LDIuNy02LjZjMS44LTEuOCw0LTIuNyw2LjYtMi43czQuOC45LDYuNiwyLjdjMS44LDEuOCwyLjcsNCwyLjcsNi42cy0uOSw0LjgtMi43LDYuNmMtMS44LDEuOC00LDIuNy02LjYsMi43Wk0xNTI1LjMsMzczLjR2LTU1LjZoMTd2NTUuNmgtMTdaTTE2MTcuMywzNzQuNWMtNS43LDAtMTAuOC0xLjMtMTUuMy0zLjgtNC42LTIuNi04LjItNi0xMC44LTEwLjQtMi43LTQuMy00LTkuMi00LTE0LjZzMS4zLTEwLjMsNC0xNC43YzIuNy00LjQsNi4zLTcuOCwxMC44LTEwLjQsNC42LTIuNiw5LjctMy44LDE1LjMtMy44czEwLjgsMS4zLDE1LjMsMy44YzQuNiwyLjYsOC4yLDYsMTAuOCwxMC40LDIuNyw0LjQsNCw5LjMsNCwxNC43cy0xLjMsMTAuMy00LDE0LjZjLTIuNyw0LjMtNi4zLDcuOC0xMC44LDEwLjQtNC42LDIuNi05LjcsMy44LTE1LjMsMy44Wk0xNjE3LjMsMzU5LjhjMi42LDAsNC45LS42LDYuOS0xLjksMi0xLjMsMy42LTMsNC44LTUuMSwxLjItMi4xLDEuOC00LjUsMS44LTcuMXMtLjYtNS4xLTEuOC03LjJjLTEuMi0yLjEtMi44LTMuOC00LjktNS4xLTIuMS0xLjMtNC40LTEuOS02LjktMS45cy00LjguNi02LjksMS45Yy0yLjEsMS4zLTMuNywzLTQuOSw1LjEtMS4yLDIuMS0xLjgsNC41LTEuOCw3LjJzLjYsNSwxLjgsNy4xYzEuMiwyLjEsMi44LDMuOCw0LjksNS4xLDIuMSwxLjMsNC40LDEuOSw2LjksMS45Wk01ODIuNCwyNDEuN2M3LjEsMTAuNSwxMC43LDIyLjYsMTAuNywzNi4zcy00LjQsMzAuMi0xMy4yLDQyLjZjLTguOCwxMi4zLTIxLjIsMjEuOC0zNy4zLDI4LjQtMTYuMSw2LjYtMzQuNyw5LjktNTYsOS45cy0zOC45LTMuNC01NC40LTEwLjFjLTE1LjUtNi43LTI3LjUtMTYuMy0zNS45LTI4LjgtOC40LTEyLjQtMTIuNi0yNi44LTEyLjYtNDMuMXMuMS03LjMuNC05LjNoNTguN2MtLjUsMTIuNywzLDIyLjUsMTAuNywyOS41LDcuNiw3LDE4LjcsMTAuNSwzMy4yLDEwLjVzMjMuNC0yLjksMzEuNS04LjdjOC01LjgsMTItMTMuNSwxMi0yMy4xcy0zLjctMTcuNC0xMS4xLTIyLjdjLTcuNC01LjMtMTcuOS04LTMxLjctOC0yMS4yLDAtMzkuOC00LTU1LjgtMTItMTUuOS04LTI4LjItMTkuNC0zNi45LTM0LTguNy0xNC42LTEzLTMxLjctMTMtNTEuMXM0LjUtMzUuMywxMy40LTQ5LjljOC45LTE0LjYsMjEuNC0yNiwzNy4zLTM0LjIsMTUuOS04LjIsMzQuMS0xMi4yLDU0LjYtMTIuMnMzMC4zLDMuMSw0My41LDkuM2gwYzEyLjYtMTUuNywzNS4zLTE4LjcsNTEuNy03bDE1LjYsMTEuMi0yNS43LDI5LjljMTMsMTQuOCwxOS40LDMyLjQsMTkuNCw1Mi45cy0zLjQsMjcuNC0xMC4zLDM5LjRjLTYuOSwxMi0xNi41LDIyLTI5LDI5LjcsMTMsNiwyMywxNC4yLDMwLjEsMjQuN1pNNTE5LjYsMTgwLjljOC4zLTguMywxMi40LTE5LjMsMTIuNC0zM3MtNC4xLTI0LjctMTIuMi0zMi44Yy04LjItOC4yLTE5LjEtMTIuMi0zMi44LTEyLjJzLTI0LjQsNC4xLTMyLjYsMTIuMmMtOC4zLDguMi0xMi40LDE5LjEtMTIuNCwzMi44czQuMSwyNC40LDEyLjQsMzIuOGM4LjMsOC40LDE5LjIsMTIuNiwzMi42LDEyLjZzMjQuMy00LjEsMzIuNi0xMi40Wk03NTksNTcuMWM4LjgsMy4yLDE2LjQsOCwyMi45LDE0LjJsLTI1LjYsNDQuN2MtNS40LTMuNC0xMC41LTUuOC0xNS4yLTcuNC00LjctMS42LTkuNi0yLjMtMTQuOC0yLjMtMTMsMC0yMy4yLDQuMS0zMC43LDEyLjQtNy41LDguMy0xMS4zLDIwLjUtMTEuMywzNi41djkzLjNoLTYxVjU2LjVoNTMuMmw0LjcsMjQuMWMxMi40LTE4LjksMjkuNS0yOC40LDUxLjMtMjguNHMxNy42LDEuNiwyNi40LDQuOVpNOTkxLDU2LjV2MTkyaC01Mi45bC0zLjktMjIuOWMtMTYuMywxNy45LTM3LjYsMjYuOC02My43LDI2LjhzLTMzLjctNC4yLTQ3LjYtMTIuNmMtMTMuOS04LjQtMjQuNy0yMC4yLTMyLjUtMzUuNC03LjgtMTUuMi0xMS43LTMyLjUtMTEuNy01MS45czMuOS0zNi43LDExLjctNTEuOWM3LjgtMTUuMiwxOC42LTI2LjksMzIuNS0zNS40LDEzLjktOC40LDI5LjctMTIuNiw0Ny42LTEyLjZzMjQuOSwyLjMsMzUuOCw2LjhjMTAuOSw0LjUsMjAuMiwxMS4xLDI4LDE5LjZoMGMyLjItMTMsMTMuNS0yMi41LDI2LjgtMjIuNWgzMFpNOTE4LDE4Ny43YzguNi04LjksMTIuOC0yMC43LDEyLjgtMzUuMnMtNC4zLTI2LjItMTIuOC0zNS4yYy04LjYtOC45LTE5LjYtMTMuNC0zMy0xMy40cy0yNC40LDQuNS0zMi44LDEzLjZjLTguNCw5LjEtMTIuNiwyMC43LTEyLjYsMzVzNC4yLDI1LjksMTIuNiwzNWM4LjQsOS4xLDE5LjQsMTMuNiwzMi44LDEzLjZzMjQuNS00LjUsMzMtMTMuNFpNMTE5Ny40LDY1LjNjMTQsOC40LDI0LjksMjAuMiwzMi42LDM1LjQsNy44LDE1LjIsMTEuNywzMi41LDExLjcsNTEuOXMtMy45LDM2LjctMTEuNyw1MS45Yy03LjgsMTUuMi0xOC43LDI2LjktMzIuNiwzNS40LTE0LDguNC0yOS45LDEyLjYtNDcuOCwxMi42cy00My43LTcuNS01OS41LTIyLjV2Ny43aDBjMCwyNC0xOS41LDQzLjUtNDMuNSw0My41aC0xNy41VjU2LjVoNTIuOWwzLjksMjIuNWMxNi4xLTE3LjYsMzcuMy0yNi40LDYzLjctMjYuNHMzMy44LDQuMiw0Ny44LDEyLjZaTTExNjguMywxODcuN2M4LjYtOC45LDEyLjgtMjAuNywxMi44LTM1LjJzLTQuMy0yNi4yLTEyLjgtMzUuMmMtOC42LTguOS0xOS42LTEzLjQtMzMtMTMuNHMtMjQuNCw0LjUtMzIuOCwxMy42Yy04LjQsOS4xLTEyLjYsMjAuNy0xMi42LDM1czQuMiwyNS45LDEyLjYsMzVjOC40LDkuMSwxOS40LDEzLjYsMzIuOCwxMy42czI0LjUtNC41LDMzLTEzLjRaTTE0MTUuNCw2NC4xYzE1LjMsNy45LDI3LDE5LDM1LjIsMzMuNCw4LjIsMTQuNCwxMi4yLDMxLjIsMTIuMiw1MC4zcy0uNiwxMy45LTEuOSwyMi45aC0xNDEuMWMxLjgsOS45LDcuMSwxNy44LDE1LjksMjMuOSw4LjgsNi4xLDIwLjEsOS4xLDMzLjgsOS4xczE4LjktMS40LDI4LTQuM2M5LjEtMi44LDE2LjgtNi45LDIzLjMtMTJsMzEuOSwzNC4yYy0xMC45LDEwLjEtMjMuOCwxNy45LTM4LjcsMjMuMy0xNC45LDUuNC0zMC44LDguMi00Ny42LDguMnMtNDEuNi00LjEtNTcuOS0xMi4yYy0xNi4zLTguMi0yOC45LTE5LjgtMzcuNy0zNC44LTguOC0xNS0xMy4yLTMyLjgtMTMuMi01My4yczQuMy0zNy4yLDEzLTUyLjVjOC43LTE1LjMsMjAuOC0yNy4xLDM2LjMtMzUuNiwxNS41LTguNCwzMy41LTEyLjYsNTQtMTIuNnMzOS4xLDQsNTQuNCwxMS45Wk0xMzMzLjIsMTA5LjhjLTcuNiw2LjItMTIsMTQuOS0xMywyNmg4NC43Yy0uOC0xMS4xLTQuOS0xOS44LTEyLjItMjYtNy40LTYuMi0xNy4zLTkuMy0yOS43LTkuM3MtMjIuMSwzLjEtMjkuNyw5LjNaTTE1NjIuNywxOTUuM2g4NC43djUzLjJoLTE3MS44di0yMC4ybDgyLjQtMTIwLjFoLTc1di01MS43aDE2MS43djE5LjRsLTgyLDExOS4zWk04My45LDI0NS42TDMuNywxOTkuM2MtMi4zLTEuMy0zLjctMy44LTMuNy02LjR2LTkyLjZjMC0yLjYsMS40LTUuMSwzLjctNi40bDgwLjItNDYuM2MyLjMtMS4zLDUuMS0xLjMsNy40LDBsNzIuMyw0MS43YzIuNiwxLjUsMi42LDUuMiwwLDYuN2wtMjMuMSwxMy4zYy0xLjUuOS0zLjMuOS00LjgsMGwtNDUuNy0yNi40Yy0xLjUtLjktMy4zLS45LTQuOCwwbC01MS42LDI5LjhjLTEuNS45LTIuNCwyLjQtMi40LDQuMXY1OS42YzAsMS43LjksMy4zLDIuNCw0LjFsNTEuNiwyOS44Yy43LjQsMS42LjYsMi40LjZzMS42LS4yLDIuNC0uNmw1MS42LTI5LjhjMS41LS44LDIuNC0yLjQsMi40LTQuMXMtLjktMy4xLTIuNC0zLjlsLTE4LjEtMTAuNWMtMS40LS44LTMuMS0uOC00LjUsMGwtMjMuOCwxMy43Yy0yLjgsMS42LTYuMi0uNC02LjItMy42di0yNi4xYzAtMS44LDEtMy40LDIuNS00LjNsMjcuMS0xNS42YzEuNi0uOSwzLjYtLjksNS4zLDAsLjcuNCwxLjQuOCwyLjEsMS4yaDBjMCwwLC4xLDAsLjIuMS4zLjIuNy40LDEsLjYsMCwwLDAsMCwuMSwwLC40LjIuNy40LDEsLjYuMi4xLjQuMi43LjQuMi4xLjQuMi42LjMuMy4xLjUuMy44LjQuMi4xLjQuMi41LjMuNC4yLjguNCwxLjIuNywwLDAsMCwwLDAsMCwxLjEuNywyLjIsMS4yLDMsMS43LjIuMS40LjIuNi4zLjYuMywxLC42LDEuNC44LjIuMS40LjIuNi4zLjQuMi42LjQuNi40bDE0LjIsOC4yLDE5LDExYzEuOCwxLjEsMy4xLDIuOCwzLjUsNC44LDAsMCwwLDAsMCwwdi4zYy4xLjkuMiwxLjcuMiwyLjZ2MzMuMmgtLjJjLS40LDEuOS0xLjcsMy43LTMuNSw0LjdsLTgwLjIsNDYuM2MtMS4xLjctMi40LDEtMy43LDFzLTIuNi0uMy0zLjctMVpNMjM0LjYsMjA2LjlsLTQwLjUtMjMuNWMtMi4yLTEuMy01LC4zLTUsMi45djI5LjdjMCwxLjIuNiwyLjMsMS43LDIuOWwxOS41LDExLjR2NzIuOWwtNjMuMSwzNi40LTYzLjEtMzYuNHYtMzguN2MwLTEuMy0uNy0yLjUtMS44LTMuMmwtMjUuMS0xNC41Yy0yLjQtMS40LTUuNS40LTUuNSwzLjJ2NjIuNWMwLDUuOCwzLjEsMTEuMSw4LjEsMTRsNzkuMyw0NS44YzIuNSwxLjQsNS4zLDIuMiw4LjEsMi4yczUuNi0uOCw4LjEtMi4ybDc5LjMtNDUuOGM1LTIuOSw4LjEtOC4zLDguMS0xNHYtOTEuNmMwLTUuOC0zLjEtMTEuMS04LjEtMTRaTTMxMy4zLDEyMy4ybC03MS44LTQxLjRjLTIuNS0xLjUtNS4zLTIuMi04LjItMi4yLTIuOCwwLTUuNi43LTguMiwyLjJsLTY5LjQsNDAuMWMtMi41LDEuNC0yLjUsNSwwLDYuNGwyNSwxNC40YzEuMS43LDIuNS43LDMuNywwbDQ4LjgtMjguMmgwczAsMCwwLDBsNTUuNiwzMi4xdjY0LjJsLTMwLjQsMTcuNWMtLjkuNS0xLjUsMS41LTEuNSwyLjZ2MzAuNWMwLDIuMywyLjUsMy44LDQuNSwyLjZsNTEuNy0yOS44YzUtMi45LDguMS04LjIsOC4xLTE0di04Mi45YzAtNS44LTMuMS0xMS4xLTguMS0xNFpNMTgyLjcsODBjMS4yLjgsMi43LDEuMiw0LjEsMS4yczIuNi0uMywzLjgtMWw3Ni40LTQ0LjFjMi4zLTEuMywzLjgtMy44LDMuOC02LjVzLTEuNC01LjItMy44LTYuNUwyMjguNywxYy0yLjMtMS4zLTUuMi0xLjMtNy41LDBsLTM4LjIsMjIuMWMtMi4zLDEuMy0zLjgsMy44LTMuOCw2LjV2NDMuOWMwLDIuNiwxLjIsNS4xLDMuNCw2LjZaTTEzMy40LDU2LjNsMjMuNSwxMy42YzEuMy43LDIuNywxLjEsNC4xLDEuMXMyLjgtLjQsNC4xLTEuMWMyLjYtMS41LDQuMS00LjIsNC4xLTcuMXYtN2MwLTIuOS0xLjUtNS42LTQtNy4xbC0yMy41LTE0Yy0yLjYtMS41LTUuNy0xLjYtOC4zLDAtMi42LDEuNS00LjIsNC4yLTQuMiw3LjJ2Ny40YzAsMi45LDEuNiw1LjcsNC4xLDcuMVoiLz4KPC9zdmc+" alt="Grapez Studio"></a>
+    <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Abrir menú" aria-controls="siteMenu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="siteMenu">
+      <a href="#resumen">Resumen</a><a href="#modelo">Modelo</a><a href="#plataforma">Plataforma</a><a href="#admin">Administrador</a><a href="#medicion">Medición</a><a href="#implementacion">Implementación</a><a href="#mensualidad">Mensualidad</a><a href="#inversion">Inversión</a>
+      <button class="print-btn" onclick="window.print()">Imprimir / PDF</button>
+    </div>
+  </div>
+</nav>
+<header class="hero" id="inicio">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">Propuesta comercial · ecosistema digital para restaurantes</div>
+      <h1>Una plataforma para convertir visitas en reservas y datos en mejores decisiones.</h1>
+      <p>Implementamos un ecosistema digital personalizado para restaurantes: sitio web, administrador, reservas, carta gestionable, contactos, promociones, atribución de origen y soporte mensual bajo una lógica de plataforma.</p>
+      <div class="hero-actions"><a class="btn btn-primary" href="#resumen">Ver resumen</a><a class="btn btn-secondary" href="#inversion">Ver inversión</a></div>
+    </div>
+    <aside class="hero-panel">
+      <div class="eyebrow">Vista rápida</div>
+      <div class="mini-dashboard">
+        <div class="dash-row"><div class="dash-icon">W</div><div><strong>Sitio web</strong><span>Experiencia, carta y conversión</span></div><div class="dash-kpi">24/7</div></div>
+        <div class="dash-row"><div class="dash-icon">A</div><div><strong>Administrador</strong><span>Reservas, contactos, carta y publicidad</span></div><div class="dash-kpi">3 users</div></div>
+        <div class="dash-row"><div class="dash-icon">M</div><div><strong>Medición recomendada</strong><span>Eventos, campañas y conversiones</span></div><div class="dash-kpi">Data</div></div>
+      </div>
+    </aside>
+  </div>
+</header>
+<main class="container">
+<section id="resumen" class="reveal">
+  <div class="section-label">00 — Resumen ejecutivo</div>
+  <h2>Un ecosistema compuesto por sitio web, administrador y datos de origen.</h2>
+  <p class="lead">La plataforma está pensada para que el restaurante no dependa de un sitio estático ni de terceros para operar lo básico. Combina una experiencia pública orientada a reservas con un administrador que permite controlar la operación digital diaria.</p>
+  <div class="ecosystem-map">
+    <div class="card map-node"><div><div class="card-eyebrow">Sitio web</div><div class="card-title">Atrae y convierte</div><p>Presenta el ambiente del restaurante, muestra la carta, comunica promociones, activa reservas, WhatsApp y llamadas a la acción desde múltiples puntos.</p></div><a class="btn btn-secondary" href="#plataforma">Ver sitio</a></div>
+    <div class="map-center"><div><h3>Ecosistema digital para restaurantes</h3><p style="color:rgba(30,30,30,.78); margin:0;">Una plataforma operativa y comercial para tener presencia, control y trazabilidad.</p></div></div>
+    <div class="card map-node"><div><div class="card-eyebrow">Administrador</div><div class="card-title">Da control operativo</div><p>Permite gestionar reservas, contactos, carta, banners, popup y contenidos clave sin conocimientos técnicos ni solicitudes constantes.</p></div><a class="btn btn-secondary" href="#admin">Ver admin</a></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-number counter" data-target="150">0</div><div class="stat-label">ítems de carta incluidos</div></div>
+    <div class="stat"><div class="stat-number counter" data-target="3">0</div><div class="stat-label">usuarios admin iniciales</div></div>
+    <div class="stat"><div class="stat-number">2–4</div><div class="stat-label">semanas de implementación</div></div>
+    <div class="stat"><div class="stat-number">USD 0</div><div class="stat-label">alojamiento inicial si aplica capa gratuita</div></div>
+  </div>
+  <div class="callout"><strong>Recomendación:</strong> complementar la implementación con el ecosistema de medición para que las reservas, campañas, clics y canales digitales queden rastreados desde el inicio.</div>
+  <div class="section-anchor-grid">
+    <a class="anchor-card" href="#plataforma"><strong>Sitio web que convierte</strong><span>Carta, reservas, WhatsApp, reseñas, eventos y promociones.</span></a>
+    <a class="anchor-card" href="#admin"><strong>Administrador autónomo</strong><span>Reservas, contactos, carta y publicidad desde una sola pantalla.</span></a>
+    <a class="anchor-card" href="#mensualidad"><strong>Uso mensual y soporte</strong><span>Soporte, tickets, lanzamientos generales y alojamiento inicial gratuito.</span></a>
+  </div>
+</section>
+<section id="modelo" class="reveal">
+  <div class="section-label">01 — Modelo de servicio</div>
+  <h2>Implementación personalizada + mensualidad de uso, operación y soporte.</h2>
+  <p class="lead">La solución se entrega como una plataforma configurada para cada restaurante. La implementación inicial adapta la base tecnológica a la marca y operación del negocio; la mensualidad mantiene el ecosistema activo, soportado y en evolución.</p>
+  <table><thead><tr><th>Componente</th><th>Descripción</th><th>Valor</th></tr></thead><tbody>
+    <tr><td>Implementación inicial personalizada</td><td>Configuración, personalización, carga inicial, pruebas, capacitación y publicación oficial del ecosistema.</td><td><strong>$4.800.000 COP / USD 1.400</strong></td></tr>
+    <tr><td>Mensualidad de uso, operación y soporte</td><td>Derecho de uso, operación continua, soporte ante incidentes, tickets de actualización y lanzamientos generales.</td><td><strong>$380.000 COP / USD 110 mensuales</strong></td></tr>
+    <tr><td>Ecosistema de medición complementario</td><td>Configuración de medición para rastrear tráfico, interacción, conversiones y campañas.</td><td><strong>$1.200.000 COP / USD 350</strong></td></tr>
+    <tr><td>Costos externos</td><td>Dominio y alojamiento, según condiciones de infraestructura y crecimiento.</td><td>Se liquidan adicionalmente cuando apliquen.</td></tr>
+  </tbody></table>
+</section>
+<section id="plataforma" class="reveal">
+  <div class="section-label">02 — Sitio web público</div>
+  <h2>Una experiencia digital diseñada para generar deseo y llevar al usuario a reservar.</h2>
+  <p class="lead">El sitio no funciona como un catálogo estático. Presenta la atmósfera del restaurante, facilita la exploración de la carta y convierte el interés del usuario en una acción concreta.</p>
+  <div class="tabs" data-tabs>
+    <div class="tab-buttons">
+      <button class="tab-btn active" data-tab="home">Página principal</button><button class="tab-btn" data-tab="menu">Menú</button><button class="tab-btn" data-tab="conversion">Conversión</button><button class="tab-btn" data-tab="origen">Atribución</button>
+    </div>
+    <div class="tab-panel active" data-panel="home"><div class="grid-4">
+      <div class="card"><div class="card-eyebrow">Inicio</div><div class="card-title">Popup de bienvenida</div><p>Mensaje configurable para promociones, eventos, campañas o redirecciones hacia reserva u otro destino.</p></div>
+      <div class="card"><div class="card-eyebrow">Promoción</div><div class="card-title">Banner superior</div><p>Franja visual destacada con versiones independientes para móvil y escritorio.</p></div>
+      <div class="card"><div class="card-eyebrow">Identidad</div><div class="card-title">Hero principal</div><p>Carrusel de fotografías, mensaje principal y llamados a reservar o explorar la carta.</p></div>
+      <div class="card"><div class="card-eyebrow">Experiencia</div><div class="card-title">Coctelería o barra</div><p>Carrusel de videos cortos para comunicar ambiente, movimiento y propuesta nocturna.</p></div>
+    </div></div>
+    <div class="tab-panel" data-panel="menu"><div class="grid-3">
+      <div class="card"><div class="card-eyebrow">Carta</div><div class="card-title">Menú visual</div><p>Categorías con imágenes de portada conectadas a páginas internas de menú.</p></div>
+      <div class="card"><div class="card-eyebrow">Detalle</div><div class="card-title">Páginas por categoría</div><p>Platos con nombre, descripción, precio, imagen, categoría, subcategoría y orden.</p></div>
+      <div class="card"><div class="card-eyebrow">Exploración</div><div class="card-title">Tarjetas interactivas</div><p>El usuario puede consultar descripciones y moverse por subcategorías de forma clara.</p></div>
+    </div></div>
+    <div class="tab-panel" data-panel="conversion"><div class="grid-3">
+      <div class="card"><div class="card-eyebrow">Reserva</div><div class="card-title">Formulario en 3 pasos</div><p>Accesible desde navegación, hero, ubicación, popup, banner, botones flotantes y llamados internos.</p></div>
+      <div class="card"><div class="card-eyebrow">Acción</div><div class="card-title">Botones flotantes</div><p>Reserva y WhatsApp disponibles durante la navegación para no perder conversiones.</p></div>
+      <div class="card"><div class="card-eyebrow">Confianza</div><div class="card-title">Reseñas y ubicación</div><p>Reseñas, dirección, horarios, teléfono y cómo llegar para apoyar la decisión de visita.</p></div>
+    </div></div>
+    <div class="tab-panel" data-panel="origen"><div class="callout"><strong>Atribución de origen:</strong> cuando un usuario reserva, el sistema registra si llegó desde Google, Instagram, campañas, enlaces compartidos, tráfico directo u otros canales digitales. Así el restaurante puede identificar qué canales generan clientes reales.</div></div>
+  </div>
+  <h3>Ocasiones comerciales adicionales</h3>
+  <div class="grid-2"><div class="card burg"><div class="card-title">Eventos corporativos</div><p>Secciones dedicadas a grupos, celebraciones, eventos privados y ocasiones especiales.</p></div><div class="card burg"><div class="card-title">Bonos de regalo</div><p>Espacio comercial para promover experiencias, obsequios y nuevas ocasiones de consumo.</p></div></div>
+</section>
+<section id="admin" class="reveal">
+  <div class="section-label">03 — Panel de administración</div>
+  <h2>Control operativo del restaurante desde una sola pantalla.</h2>
+  <p class="lead">El administrador permite que el equipo gestione el día a día digital sin tocar código y sin depender de solicitudes constantes a un desarrollador.</p>
+  <div class="accordion">
+    <div class="acc-item open"><button class="acc-head">Reservas <span class="acc-icon">+</span></button><div class="acc-body"><div class="acc-body-inner"><ul><li>Listado con fecha, hora, número de personas, estado y cliente.</li><li>Filtros por fecha y estado: pendiente, confirmada, cancelada o completada.</li><li>Cambio de estado directamente desde la lista.</li><li>Carga manual de reservas recibidas por teléfono, WhatsApp o presencialmente.</li><li>Exportación completa a planilla.</li></ul></div></div></div>
+    <div class="acc-item"><button class="acc-head">Contactos <span class="acc-icon">+</span></button><div class="acc-body"><div class="acc-body-inner"><ul><li>Base de datos que se construye con cada reserva y también permite carga manual.</li><li>Búsqueda por nombre, correo o teléfono.</li><li>Filtros por cumpleaños, primera visita, última visita, fecha de registro y canal de origen.</li><li>Exportación a planilla.</li></ul></div></div></div>
+    <div class="acc-item"><button class="acc-head">Carta <span class="acc-icon">+</span></button><div class="acc-body"><div class="acc-body-inner"><ul><li>Crear, editar, desactivar o eliminar platos.</li><li>Organizar por categorías y subcategorías.</li><li>Reordenar platos.</li><li>Subir fotos con herramienta de recorte integrada.</li><li>Optimización automática de imágenes.</li><li>Sistema de publicación controlada para evitar cambios incompletos en el sitio.</li></ul></div></div></div>
+    <div class="acc-item"><button class="acc-head">Publicidad <span class="acc-icon">+</span></button><div class="acc-body"><div class="acc-body-inner"><ul><li>Activar o desactivar banner superior.</li><li>Subir imágenes distintas para escritorio y móvil.</li><li>Activar o desactivar popup.</li><li>Usar diseño del sitio o imagen personalizada.</li><li>Definir si la acción abre reserva o redirige a otro destino.</li></ul></div></div></div>
+    <div class="acc-item"><button class="acc-head">Guía de uso <span class="acc-icon">+</span></button><div class="acc-body"><div class="acc-body-inner"><p>Documentación interna para aprender a usar reservas, contactos, carta, publicidad, publicación de cambios y preguntas frecuentes.</p></div></div></div>
+  </div>
+</section>
+<section id="tecnico" class="reveal">
+  <div class="section-label">04 — Base técnica</div>
+  <h2>Seguridad, SEO, velocidad y escalabilidad desde la base.</h2>
+  <div class="grid-4">
+    <div class="card"><div class="card-eyebrow">Seguridad</div><div class="card-title">Acceso protegido</div><p>Usuario y contraseña, rutas administrativas protegidas, sesiones con expiración y separación de permisos.</p></div>
+    <div class="card"><div class="card-eyebrow">Datos</div><div class="card-title">Protección de información</div><p>Reglas de acceso, captura mínima de datos y no almacenamiento de tarjetas o información financiera.</p></div>
+    <div class="card"><div class="card-eyebrow">SEO</div><div class="card-title">Indexación preparada</div><p>HTML semántico, metadatos, páginas de carta indexables y datos estructurados del restaurante.</p></div>
+    <div class="card"><div class="card-eyebrow">Rendimiento</div><div class="card-title">Carga optimizada</div><p>Imágenes optimizadas, carga inteligente, caché de carta y distribución cloud para buen desempeño.</p></div>
+  </div>
+  <div class="callout"><strong>Escalabilidad:</strong> la arquitectura permite crecer en reservas, contactos, carta, contenido visual, tráfico, nuevas secciones, módulos e integraciones futuras sin reconstruir el ecosistema desde cero.</div>
+</section>
+<section id="medicion" class="reveal">
+  <div class="section-label">05 — Servicio complementario recomendado</div>
+  <h2>Ecosistema de medición para optimizar la estrategia digital del restaurante.</h2>
+  <p class="lead">Se recomienda configurar el ecosistema de medición junto con la plataforma para que el restaurante pueda saber qué canales, campañas y acciones generan tráfico, interacción y reservas reales.</p>
+  <div class="grid-3"><div class="card"><div class="card-eyebrow">Atracción</div><div class="card-title">Origen del tráfico</div><p>Identifica de dónde vienen los usuarios, qué campañas generan visitas y qué canales traen prospectos con mayor intención.</p></div><div class="card"><div class="card-eyebrow">Interacción</div><div class="card-title">Comportamiento en sitio</div><p>Permite analizar páginas consultadas, permanencia, puntos de abandono y oportunidades de mejora en la experiencia.</p></div><div class="card"><div class="card-eyebrow">Conversión</div><div class="card-title">Eventos clave</div><p>Registra reservas, formularios, clics en WhatsApp, llamadas activadas y acciones relevantes para optimizar pauta.</p></div></div>
+  <h3>Plataformas y configuraciones contempladas</h3>
+  <table><thead><tr><th>Plataforma</th><th>Alcance</th></tr></thead><tbody>
+    <tr><td>Google Tag Manager</td><td>Gestión centralizada de etiquetas de seguimiento sin depender de cambios constantes en el código del sitio.</td></tr>
+    <tr><td>Google Analytics 4</td><td>Análisis del comportamiento de usuarios, adquisición por canal y eventos clave dentro del sitio.</td></tr>
+    <tr><td>Google Ads</td><td>Medición de conversiones de campañas y habilitación de señales para optimización automatizada.</td></tr>
+    <tr><td>Meta Ads</td><td>Configuración de Pixel, API de conversiones, eventos personalizados y audiencias para campañas en Facebook e Instagram.</td></tr>
+    <tr><td>Hotjar</td><td>Grabaciones de sesión y mapas de calor para entender el comportamiento real de los usuarios.</td></tr>
+    <tr><td>TikTok Ads</td><td>Configuración complementaria de pixel, eventos y audiencias cuando haga parte de la estrategia.</td></tr>
+  </tbody></table>
+  <div class="flow" style="grid-template-columns:repeat(3,1fr);"><div class="flow-step" data-step="1"><h4>Diagnóstico técnico</h4><p>Revisión de herramientas, eventos, píxeles, conversiones, audiencias y brechas de medición.</p></div><div class="flow-step" data-step="2"><h4>Parametrización</h4><p>Configuración de etiquetas, eventos, conversiones, audiencias y flujos de datos.</p></div><div class="flow-step" data-step="3"><h4>Validación y entrega</h4><p>Prueba evento por evento y entrega de documentación técnica, guía de uso y recomendaciones.</p></div></div>
+  <div class="callout"><strong>Importante:</strong> esta sección se presenta como servicio recomendado dentro de la propuesta. El valor se muestra únicamente en el resumen de inversión para mantener la lectura comercial limpia.</div>
+</section>
+<section id="implementacion" class="reveal">
+  <div class="section-label">06 — Proceso de implementación</div>
+  <h2>Un proceso de 2 a 4 semanas, condicionado por la entrega de materiales.</h2>
+  <p class="lead">La implementación se desarrolla en cinco fases. El principal factor de velocidad es la entrega oportuna de fotos, videos, carta, textos e información operativa del restaurante.</p>
+  <div class="flow">
+    <div class="flow-step" data-step="1"><h4>Configuración inicial</h4><p>Entorno digital, base de datos, estructura de carta, reservas, contactos, conexión de dominio y hasta 3 usuarios administradores.</p></div>
+    <div class="flow-step" data-step="2"><h4>Personalización de marca</h4><p>Paleta, tipografías, logo, mensajes, textos, horarios, contacto, redes, ubicación y textos legales básicos.</p></div>
+    <div class="flow-step" data-step="3"><h4>Contenido visual</h4><p>Hero, barra, videos, categorías, platos, banner y popup si se activan desde el inicio.</p></div>
+    <div class="flow-step" data-step="4"><h4>Cargue de carta</h4><p>Categorías, subcategorías, platos, precios, descripciones, imágenes, orden y publicación inicial.</p></div>
+    <div class="flow-step" data-step="5"><h4>Pruebas y entrega</h4><p>Revisión móvil/escritorio, pruebas de reserva, verificación de carta, capacitación y publicación oficial.</p></div>
+  </div>
+  <table><thead><tr><th>Fase</th><th>Tiempo estimado</th><th>Notas</th></tr></thead><tbody>
+    <tr><td>Configuración inicial</td><td>1 a 2 días hábiles</td><td>Trabajo interno, sin intervención directa del cliente.</td></tr>
+    <tr><td>Personalización de marca</td><td>2 a 4 días hábiles</td><td>Requiere briefing y material de marca.</td></tr>
+    <tr><td>Cargue visual</td><td>1 a 3 días hábiles</td><td>Depende de la entrega de fotografías y videos.</td></tr>
+    <tr><td>Cargue de carta</td><td>1 a 5 días hábiles</td><td>Depende del tamaño y complejidad del menú. Alcance base: hasta 150 ítems.</td></tr>
+    <tr><td>Pruebas, ajustes y entrega</td><td>2 a 4 días hábiles</td><td>Incluye capacitación, credenciales y documentación.</td></tr>
+  </tbody></table>
+</section>
+<section id="mensualidad" class="reveal">
+  <div class="section-label">07 — Mensualidad, soporte y autonomía</div>
+  <h2>Uso continuo de la plataforma, soporte base y alojamiento inicial gratuito cuando aplique.</h2>
+  <p class="lead">La mensualidad cubre el derecho de uso de la plataforma, la operación continua del ecosistema, soporte ante incidentes, tickets de actualización y acceso a lanzamientos generales de nuevas funcionalidades.</p>
+  <div class="grid-3">
+    <div class="card"><div class="card-eyebrow">Mensualidad</div><div class="price">$380.000 <small>COP</small></div><p>USD 110 mensuales, más costos de dominio y alojamiento cuando apliquen.</p></div>
+    <div class="card"><div class="card-eyebrow">Tickets incluidos</div><div class="price">2 <small>al mes</small></div><p>Cada ticket tiene un tope máximo de 2 horas para ajustes menores.</p></div>
+    <div class="card"><div class="card-eyebrow">Alojamiento inicial</div><div class="price">USD 0</div><p>Mientras el restaurante opere dentro de la capacidad de la capa gratuita disponible.</p></div>
+  </div>
+  <h3>Capacidad de referencia incluida en la capa gratuita</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Recurso</th>
+        <th>Capacidad de referencia</th>
+        <th>Qué cubre en términos prácticos</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Transferencia mensual</td>
+        <td>Hasta 100 GB</td>
+        <td>Tráfico normal de un restaurante local, carga de páginas, imágenes optimizadas y navegación general del sitio.</td>
+      </tr>
+      <tr>
+        <td>Solicitudes mensuales</td>
+        <td>Hasta 1.000.000</td>
+        <td>Visitas, navegación, carga de recursos y acciones básicas del sitio.</td>
+      </tr>
+      <tr>
+        <td>Base de datos</td>
+        <td>Hasta 500 MB</td>
+        <td>Reservas, contactos, carta, configuración y registros operativos del restaurante.</td>
+      </tr>
+      <tr>
+        <td>Archivos</td>
+        <td>Hasta 1 GB</td>
+        <td>Imágenes de platos, categorías, elementos visuales del sitio y archivos cargados desde el administrador.</td>
+      </tr>
+      <tr>
+        <td>Transferencia backend</td>
+        <td>Hasta 5 GB</td>
+        <td>Consultas del administrador, registros de reservas, carga de datos de carta y operaciones internas.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="small-note">Estos límites son referencias técnicas de infraestructura y no equivalen a una promesa exacta de visitantes, reservas o contactos. El consumo real depende del peso de imágenes, tráfico, uso del administrador y volumen de consultas. Si la capa gratuita deja de aplicar, el alojamiento base estimado pasa a ser desde USD 30 mensuales, valor actualizable a la fecha de contratación.</p>
+  <div class="highlight-box">
+    <div class="section-label">Acciones autónomas que no consumen tickets</div>
+    <h3 style="margin-top:0;">El restaurante puede hacer estas acciones en cualquier momento, sin depender de terceros.</h3>
+    <div class="autonomy-grid">
+      <div class="auto-item">Actualizar precios</div><div class="auto-item">Editar nombres y descripciones</div><div class="auto-item">Agregar o desactivar platos</div><div class="auto-item">Subir y recortar imágenes</div><div class="auto-item">Publicar cambios de carta</div><div class="auto-item">Activar o desactivar banner</div><div class="auto-item">Cambiar banner o popup</div><div class="auto-item">Gestionar reservas</div><div class="auto-item">Cargar reservas manuales</div><div class="auto-item">Consultar contactos</div><div class="auto-item">Exportar reservas</div><div class="auto-item">Exportar contactos</div>
+    </div>
+  </div>
+  <h3>Qué incluye y qué no incluye la mensualidad</h3>
+  <table><thead><tr><th>Concepto</th><th>Incluido</th></tr></thead><tbody>
+    <tr><td>Derecho de uso de la plataforma</td><td>Sí</td></tr><tr><td>Operación del sitio web público y panel de administración</td><td>Sí</td></tr><tr><td>Gestión de carta, reservas, contactos y publicidad</td><td>Sí</td></tr><tr><td>Soporte ante incidentes técnicos</td><td>Sí</td></tr><tr><td>Hasta 2 tickets de actualización al mes</td><td>Sí</td></tr><tr><td>Acceso a lanzamientos generales de nuevas funcionalidades</td><td>Sí</td></tr><tr><td>Dominio</td><td>No incluido</td></tr><tr><td>Alojamiento pago si llega a requerirse</td><td>No incluido</td></tr><tr><td>Desarrollos a medida o funcionalidades exclusivas</td><td>No incluido</td></tr><tr><td>Producción de fotos o videos</td><td>No incluido</td></tr>
+  </tbody></table>
+</section>
+<section id="limites" class="reveal">
+  <div class="section-label">08 — Límites, infraestructura y exclusiones</div>
+  <h2>Alcance base claro para evitar ambigüedades.</h2>
+  <div class="grid-2">
+    <div><h3>Límites incluidos</h3><table><thead><tr><th>Elemento</th><th>Límite incluido</th></tr></thead><tbody><tr><td>Ítems de carta</td><td>Hasta 150</td></tr><tr><td>Usuarios administradores iniciales</td><td>Hasta 3</td></tr><tr><td>Restaurante</td><td>1</td></tr><tr><td>Ubicación principal</td><td>1</td></tr><tr><td>Carta principal</td><td>1</td></tr><tr><td>Tickets mensuales</td><td>Hasta 2 de máximo 2 horas</td></tr></tbody></table></div>
+    <div><h3>Costos externos</h3><table><thead><tr><th>Elemento</th><th>Etapa inicial</th><th>Si requiere escalar</th></tr></thead><tbody><tr><td>Dominio</td><td>USD 10 a USD 20 anuales aprox.</td><td>Según renovación del proveedor</td></tr><tr><td>Alojamiento</td><td>USD 0 mientras aplique capa gratuita</td><td>Desde USD 30 mensuales</td></tr><tr><td>Consumo adicional</td><td>No aplica si se mantiene dentro de límites</td><td>Variable según uso</td></tr></tbody></table></div>
+  </div>
+  <h3>Exclusiones principales</h3>
+  <div class="grid-3"><div class="card"><div class="card-title">Contenido y marketing</div><p>Producción fotográfica, video, redacción completa de carta, traducción, SEO mensual, pauta, community management, email marketing.</p></div><div class="card"><div class="card-title">Desarrollo e integraciones</div><p>Desarrollos a medida, funcionalidades exclusivas, integraciones de terceros, automatizaciones externas o migraciones complejas.</p></div><div class="card"><div class="card-title">Infraestructura avanzada</div><p>Copias de seguridad personalizadas, auditoría, seguridad avanzada, consumos adicionales o soporte fuera del alcance mensual.</p></div></div>
+</section>
+<section id="inversion" class="reveal">
+  <div class="section-label">09 — Inversión</div>
+  <h2>Resumen económico de la propuesta.</h2>
+  <div class="grid-3">
+    <div class="card burg"><div class="card-eyebrow">Implementación</div><div class="price">$4.800.000 <small>COP</small></div><p>USD 1.400. Configuración, personalización, carga inicial, pruebas, capacitación y publicación.</p></div>
+    <div class="card burg"><div class="card-eyebrow">Mensualidad</div><div class="price">$380.000 <small>COP</small></div><p>USD 110 mensuales. Uso, operación, soporte, tickets incluidos y lanzamientos generales.</p></div>
+    <div class="card burg"><div class="card-eyebrow">Medición recomendada</div><div class="price">$1.200.000 <small>COP</small></div><p>USD 350. Configuración del ecosistema de medición para optimizar canales, campañas y conversiones.</p></div>
+  </div>
+  <table><thead><tr><th>Concepto</th><th>Valor</th></tr></thead><tbody><tr><td>Dominio</td><td>No incluido</td></tr><tr><td>Alojamiento inicial</td><td>USD 0 mientras aplique la capa gratuita</td></tr><tr><td>Alojamiento pago si la capa gratuita deja de aplicar</td><td>Desde USD 30 mensuales, actualizable a la fecha de contratación</td></tr><tr><td>Lanzamientos generales de nuevas funcionalidades</td><td>Incluidos en la mensualidad</td></tr><tr><td>Desarrollos a medida</td><td>No incluidos; se cotizan por separado</td></tr></tbody></table>
+  <p class="small-note">Los valores no incluyen impuestos, retenciones, comisiones bancarias o cargos adicionales que puedan aplicar según país, medio de pago o condiciones comerciales acordadas.</p>
+  <div class="callout"><strong>Síntesis comercial:</strong> el restaurante obtiene una plataforma con apariencia personalizada, operación centralizada y lógica de micro SaaS: el sitio atrae y convierte; el administrador da autonomía; la medición recomendada permite optimizar con datos; y la mensualidad mantiene el ecosistema activo y en evolución.</div>
+</section>
+</main>
+<footer>Grapez Studio · Propuesta ecosistema digital para restaurantes · team@grapezstudio.com · www.grapezstudio.com</footer>
+<script>
+  const progress = document.getElementById('pageProgress');
+  window.addEventListener('scroll', () => { const h = document.documentElement; const pct = (h.scrollTop)/(h.scrollHeight - h.clientHeight)*100; progress.style.width = pct + '%'; });
+  const mobileToggle = document.getElementById('mobileMenuToggle');
+  const siteMenu = document.getElementById('siteMenu');
+  const setMenu = (open) => {
+    if (!mobileToggle || !siteMenu) return;
+    mobileToggle.classList.toggle('open', open);
+    siteMenu.classList.toggle('open', open);
+    mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mobileToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  };
+  if (mobileToggle && siteMenu) {
+    mobileToggle.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setMenu(!siteMenu.classList.contains('open'));
+    });
+    siteMenu.querySelectorAll('a, button').forEach(item => item.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('click', (event) => {
+      if (!siteMenu.contains(event.target) && !mobileToggle.contains(event.target)) setMenu(false);
+    });
+    window.addEventListener('resize', () => { if (window.innerWidth > 1040) setMenu(false); });
+    window.addEventListener('keydown', (event) => { if (event.key === 'Escape') setMenu(false); });
+  }
+  document.querySelectorAll('[data-tabs]').forEach(group => {
+    const buttons = group.querySelectorAll('.tab-btn'); const panels = group.querySelectorAll('.tab-panel');
+    buttons.forEach(btn => btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active')); panels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active'); group.querySelector(`[data-panel="${btn.dataset.tab}"]`).classList.add('active');
+    }));
+  });
+  document.querySelectorAll('.acc-item').forEach(item => {
+    const head = item.querySelector('.acc-head'); const body = item.querySelector('.acc-body');
+    const setHeight = () => { body.style.maxHeight = item.classList.contains('open') ? body.scrollHeight + 'px' : '0px'; };
+    head.addEventListener('click', () => { item.classList.toggle('open'); setHeight(); }); setHeight();
+  });
+  const observer = new IntersectionObserver(entries => { entries.forEach(entry => { if(entry.isIntersecting) { entry.target.classList.add('visible'); } }); }, { threshold:.13 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  const counters = document.querySelectorAll('.counter'); let countersRun=false;
+  const counterObserver = new IntersectionObserver(entries => { entries.forEach(entry => { if(entry.isIntersecting && !countersRun) { countersRun=true; counters.forEach(counter => { const target=+counter.dataset.target; let n=0; const step=Math.max(1, Math.ceil(target/28)); const tick=()=>{ n=Math.min(target,n+step); counter.textContent=n; if(n<target) requestAnimationFrame(tick); }; tick(); }); } }); }, { threshold:.4 });
+  const resumen = document.querySelector('#resumen'); if(resumen) counterObserver.observe(resumen);
+</script>
+</body>
+</html>
